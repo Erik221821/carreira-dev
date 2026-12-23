@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carreira Dev — Do Zero ao Tech Lead</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💻</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <div id="app">
+    <noscript>Este jogo precisa de JavaScript ligado no navegador.</noscript>
+  </div>
+  <div id="modal" class="modal escondido" role="dialog" aria-modal="true"></div>
+  <div id="avisos" aria-live="polite"></div>
+
+  <!-- registro do conteúdo -->
+  <script>
+    window.CONTEUDO = { disciplinas: [], missoes: [] };
+    function registrarDisciplina(d) { window.CONTEUDO.disciplinas.push(d); }
+    function registrarMissoes(lista) { window.CONTEUDO.missoes.push.apply(window.CONTEUDO.missoes, lista); }
+  </script>
+
+  <!-- 1º semestre -->
+  <script src="js/conteudo/s1-computacao.js"></script>
+  <script src="js/conteudo/s1-logica.js"></script>
+  <script src="js/conteudo/s1-javascript.js"></script>
+  <!-- 2º semestre -->
+  <script src="js/conteudo/s2-funcoes-dados.js"></script>
+  <script src="js/conteudo/s2-html-css.js"></script>
+  <script src="js/conteudo/s2-terminal.js"></script>
+  <script src="js/conteudo/s2-git.js"></script>
+  <!-- 3º semestre -->
+  <script src="js/conteudo/s3-estruturas-dados.js"></script>
+  <script src="js/conteudo/s3-banco-dados.js"></script>
+  <script src="js/conteudo/s3-redes-http.js"></script>
+  <!-- 4º semestre -->
+  <script src="js/conteudo/s4-poo.js"></script>
+  <script src="js/conteudo/s4-engenharia-software.js"></script>
+  <script src="js/conteudo/s4-testes.js"></script>
+  <!-- 5º semestre -->
+  <script src="js/conteudo/s5-frontend.js"></script>
+  <script src="js/conteudo/s5-backend.js"></script>
+  <script src="js/conteudo/s5-seguranca.js"></script>
+  <!-- 6º semestre -->
+  <script src="js/conteudo/s6-arquitetura.js"></script>
+  <script src="js/conteudo/s6-devops.js"></script>
+  <script src="js/conteudo/s6-carreira.js"></script>
+  <!-- Trilha de Linguagens (eletivas) -->
+  <script src="js/conteudo/l-panorama.js"></script>
+  <script src="js/conteudo/l-python.js"></script>
+  <script src="js/conteudo/l-c.js"></script>
+  <script src="js/conteudo/l-bash.js"></script>
+  <script src="js/conteudo/l-typescript.js"></script>
+  <script src="js/conteudo/l-php.js"></script>
+  <script src="js/conteudo/l-java.js"></script>
+  <script src="js/conteudo/l-csharp.js"></script>
+  <script src="js/conteudo/l-kotlin.js"></script>
+  <script src="js/conteudo/l-go.js"></script>
+  <script src="js/conteudo/l-swift.js"></script>
+  <script src="js/conteudo/l-dart.js"></script>
+  <script src="js/conteudo/l-ruby.js"></script>
+  <script src="js/conteudo/l-rust.js"></script>
+  <script src="js/conteudo/l-cpp.js"></script>
+  <!-- missões no trabalho -->
+  <script src="js/conteudo/missoes.js"></script>
+
+  <script src="js/executor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
