@@ -258,6 +258,56 @@ def ola(nome: str):
     { pergunta: 'O que este código imprime?<pre>def taxa(valor, pct=10):\n    return valor * pct / 100\n\nprint(taxa(200))\nprint(taxa(200, 5))</pre>', opcoes: ['20.0 e 10.0', '20 e 5', 'Erro, falta argumento', '2000 e 1000'], correta: 0, explicacao: 'Sem o segundo argumento, pct usa o padrão 10: 200 * 10 / 100 = 20.0. Com 5: 200 * 5 / 100 = 10.0. É float porque a divisão / sempre devolve float.', dificuldade: 3 }
   ],
   desafios: [],
+  desafios: [
+    {
+      id: 'python-d1', linguagem: 'python', titulo: 'Dobro de um número',
+      enunciado: '<p>Complete a função <code>dobro</code> para devolver o número recebido multiplicado por 2.</p>',
+      nomeFuncao: 'dobro', codigoInicial: 'def dobro(n):\n    # devolva o dobro de n\n    return 0\n',
+      testes: [{ entrada: [4], esperado: 8 }, { entrada: [0], esperado: 0 }, { entrada: [-3], esperado: -6 }],
+      dica: 'Multiplicar em Python usa o asterisco: n * 2. Devolva o resultado com return.',
+      solucao: 'def dobro(n):\n    return n * 2\n'
+    },
+    {
+      id: 'python-d2', linguagem: 'python', titulo: 'Situação do aluno',
+      enunciado: '<p>Crie a regra da nota: <strong>7 ou mais</strong> devolve <code>"Aprovado"</code>, <strong>de 4 até menos de 7</strong> devolve <code>"Recuperação"</code>, e <strong>abaixo de 4</strong> devolve <code>"Reprovado"</code>.</p>',
+      nomeFuncao: 'situacao', codigoInicial: 'def situacao(nota):\n    if nota >= 7:\n        return "Aprovado"\n    # faltam os outros dois casos\n',
+      testes: [{ entrada: [9], esperado: 'Aprovado' }, { entrada: [7], esperado: 'Aprovado' }, { entrada: [5.5], esperado: 'Recuperação' }, { entrada: [4], esperado: 'Recuperação' }, { entrada: [2], esperado: 'Reprovado' }],
+      dica: 'Use elif para testar a segunda faixa e else para o que sobrar. Quem chega no elif já tem nota menor que 7.',
+      solucao: 'def situacao(nota):\n    if nota >= 7:\n        return "Aprovado"\n    elif nota >= 4:\n        return "Recuperação"\n    else:\n        return "Reprovado"\n'
+    },
+    {
+      id: 'python-d3', linguagem: 'python', titulo: 'Somar só os pares',
+      enunciado: '<p>Receba uma lista de números e devolva a soma apenas dos <strong>pares</strong>. Lista vazia devolve 0.</p>',
+      nomeFuncao: 'soma_pares', codigoInicial: 'def soma_pares(numeros):\n    total = 0\n    for n in numeros:\n        total += n   # está somando todos!\n    return total\n',
+      testes: [{ entrada: [[1, 2, 3, 4]], esperado: 6 }, { entrada: [[10, 5, 20]], esperado: 30 }, { entrada: [[1, 3]], esperado: 0 }, { entrada: [[]], esperado: 0 }],
+      dica: 'Um número é par quando o resto da divisão por 2 é zero: n % 2 == 0. Coloque esse teste num if dentro do for.',
+      solucao: 'def soma_pares(numeros):\n    total = 0\n    for n in numeros:\n        if n % 2 == 0:\n            total += n\n    return total\n'
+    },
+    {
+      id: 'python-d4', linguagem: 'python', titulo: 'Contador de vogais',
+      enunciado: '<p>Devolva quantas vogais (a, e, i, o, u) existem no texto. Maiúsculas também contam. Não precisa se preocupar com acentos.</p>',
+      nomeFuncao: 'contar_vogais', codigoInicial: 'def contar_vogais(texto):\n    # percorra o texto letra por letra\n    pass\n',
+      testes: [{ entrada: ['python'], esperado: 1 }, { entrada: ['Banana'], esperado: 3 }, { entrada: ['AEIOU'], esperado: 5 }, { entrada: ['xyz'], esperado: 0 }],
+      dica: 'Use texto.lower() para deixar tudo minúsculo e o operador in para testar: if letra in "aeiou".',
+      solucao: 'def contar_vogais(texto):\n    total = 0\n    for letra in texto.lower():\n        if letra in "aeiou":\n            total += 1\n    return total\n'
+    },
+    {
+      id: 'python-d5', linguagem: 'python', titulo: 'Contar palavras repetidas',
+      enunciado: '<p>Receba uma lista de palavras e devolva um <strong>dicionário</strong> dizendo quantas vezes cada uma aparece.</p>',
+      nomeFuncao: 'contar_palavras', codigoInicial: 'def contar_palavras(palavras):\n    contagem = {}\n    # para cada palavra, some 1 na contagem dela\n    return contagem\n',
+      testes: [{ entrada: [['sol', 'lua', 'sol']], esperado: { sol: 2, lua: 1 } }, { entrada: [['a']], esperado: { a: 1 } }, { entrada: [[]], esperado: {} }],
+      dica: 'contagem.get(palavra, 0) devolve a contagem atual, ou 0 se a palavra ainda não apareceu.',
+      solucao: 'def contar_palavras(palavras):\n    contagem = {}\n    for palavra in palavras:\n        contagem[palavra] = contagem.get(palavra, 0) + 1\n    return contagem\n'
+    },
+    {
+      id: 'python-d6', linguagem: 'python', titulo: 'FizzBuzz, o clássico das entrevistas',
+      enunciado: '<p>Devolva uma lista de 1 até <code>n</code>, trocando: múltiplos de 3 por <code>"Fizz"</code>, múltiplos de 5 por <code>"Buzz"</code> e múltiplos dos dois por <code>"FizzBuzz"</code>.</p>',
+      nomeFuncao: 'fizzbuzz', codigoInicial: 'def fizzbuzz(n):\n    resultado = []\n    for i in range(1, n + 1):\n        resultado.append(i)\n    return resultado\n',
+      testes: [{ entrada: [3], esperado: [1, 2, 'Fizz'] }, { entrada: [5], esperado: [1, 2, 'Fizz', 4, 'Buzz'] }, { entrada: [15], esperado: [1, 2, 'Fizz', 4, 'Buzz', 'Fizz', 7, 8, 'Fizz', 'Buzz', 11, 'Fizz', 13, 14, 'FizzBuzz'] }],
+      dica: 'A ordem importa: teste primeiro se é múltiplo de 15 (dos dois), depois de 3, depois de 5.',
+      solucao: 'def fizzbuzz(n):\n    resultado = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            resultado.append("FizzBuzz")\n        elif i % 3 == 0:\n            resultado.append("Fizz")\n        elif i % 5 == 0:\n            resultado.append("Buzz")\n        else:\n            resultado.append(i)\n    return resultado\n'
+    }
+  ],
   praticas: [
     {
       id: 'python-p1',

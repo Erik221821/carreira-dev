@@ -27,6 +27,17 @@ for (const arq of fs.readdirSync(raiz).filter((a) => a.endsWith('.js')).sort()) 
   }
 }
 
+// Desafios em Python: roda a solução e o código inicial no Python do computador.
+function conferePython(w, ds) {
+  const prog = 'import sys, json\nd = json.loads(sys.stdin.buffer.read())\nr = []\nfor c in ("solucao", "codigoInicial"):\n    a = {}\n    exec(d[c], a)\n    r.append([a[d["nomeFuncao"]](*json.loads(json.dumps(t["entrada"]))) == t["esperado"] for t in d["testes"]])\nprint(json.dumps(r))';
+  const s = require('child_process').spawnSync('python', ['-I', '-c', prog], { input: JSON.stringify(ds), encoding: 'utf8' });
+  if (s.error) { console.log('  (Python não instalado: não conferi ' + w + ')'); return; }
+  if (s.status !== 0) { erro(w, 'solução não roda: ' + s.stderr); return; }
+  const [sol, ini] = JSON.parse(s.stdout);
+  if (!sol.every(Boolean)) erro(w, 'solução falha em algum teste');
+  if (ini.every(Boolean)) erro(w, 'o código inicial já passa em todos os testes');
+}
+
 const ids = new Set();
 const TIPOS = ['texto', 'codigo', 'dica', 'atencao', 'trabalho', 'check'];
 function confereQuestao(onde, q) {
@@ -83,6 +94,7 @@ for (const d of disciplinas) {
     for (const c of ['id', 'titulo', 'enunciado', 'codigoInicial', 'nomeFuncao', 'testes', 'dica', 'solucao']) if (!ds[c]) erro(w, 'falta o campo ' + c);
     if (ids.has(ds.id)) erro(w, 'id de desafio repetido');
     ids.add(ds.id);
+    if (ds.linguagem === 'python') { conferePython(w, ds); continue; }
     try {
       const fn = new vm.Script(ds.solucao + '\n;' + ds.nomeFuncao).runInNewContext({});
       for (const t of ds.testes || []) {
