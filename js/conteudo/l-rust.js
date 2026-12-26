@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'rust',
   nome: 'Rust',
   semestre: 6,
+  nivel: 3,
   icone: '🦀',
   eletiva: true,
   linguagem: 'Rust',

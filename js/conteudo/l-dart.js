@@ -1,7 +1,8 @@
 registrarDisciplina({
   id: 'dart',
   nome: 'Dart e Flutter',
-  semestre: 5,
+  semestre: 4,
+  nivel: 2,
   icone: '🎯',
   eletiva: true,
   linguagem: 'Dart',

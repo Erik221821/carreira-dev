@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'swift',
   nome: 'Swift',
   semestre: 5,
+  nivel: 2,
   icone: '🍎',
   eletiva: true,
   linguagem: 'Swift',

@@ -17,7 +17,7 @@ Depois de instalado, funciona sem internet. No iPhone, abra uma vez com internet
 - **6 semestres**, 19 disciplinas, como uma faculdade de Análise e Desenvolvimento de Sistemas.
 - Cada disciplina tem **aulas** (com exemplos de código que você roda), **exercícios** com correção explicada, **desafios de código** testados automaticamente, **cartões de memória** e uma **prova** (nota de 0 a 10, precisa de 7 para passar; vale a maior nota).
 - Passou em todas as disciplinas do semestre: **promoção** na carreira — Calouro(a) → Estagiário(a) → Trainee → Júnior → Pleno → Sênior → Tech Lead.
-- **Trilha de Linguagens** (eletivas): Panorama das Linguagens (com fichas de 30 linguagens), Python, C, Bash, TypeScript, PHP, Java, C#, Kotlin, Go, Swift, Dart/Flutter, Ruby, Rust e C++. Cada uma tem aulas, exercícios, práticas de completar código, cartões e prova. Não travam a promoção, mas contam na média.
+- **Trilha de Linguagens** (eletivas), da mais fácil para a mais difícil: Panorama das Linguagens (com fichas de 30 linguagens), Python, Ruby, Bash, PHP, TypeScript, Go, Dart/Flutter, Java, C#, Kotlin, Swift, C, C++ e Rust. Cada uma tem aulas, exercícios, práticas de completar código, cartões e prova. Não travam a promoção, mas contam na média.
 - **Missões no Trabalho**: situações reais de empresa para decidir o que fazer.
 - **Revisão** com repetição espaçada e "revisar meus erros".
 - **Laboratório** para escrever e rodar JavaScript, Python, SQL e páginas HTML/CSS.
@@ -30,6 +30,8 @@ No aplicativo, fica salvo no computador, com uma cópia por dia dos últimos 14 
 
 ## Para quem for mexer no conteúdo
 As disciplinas ficam em `js/conteudo/`, uma por arquivo. O formato está em `ferramentas/FORMATO.md`. Depois de editar, rode `node ferramentas/validar.js` para conferir tudo (inclusive se as soluções dos desafios passam nos testes).
+
+A ordem das linguagens vem da ordem dos arquivos no `index.html`, do `semestre` e do `nivel` (1 fácil, 2 média, 3 difícil) de cada uma.
 
 Desafios em Python usam `linguagem: 'python'`; o validador confere a solução com o Python do computador.
 

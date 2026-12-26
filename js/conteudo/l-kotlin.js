@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'kotlin',
   nome: 'Kotlin',
   semestre: 5,
+  nivel: 2,
   icone: '🤖',
   eletiva: true,
   linguagem: 'Kotlin',

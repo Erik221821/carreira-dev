@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'cpp',
   nome: 'C++',
   semestre: 6,
+  nivel: 3,
   eletiva: true,
   linguagem: 'C++',
   icone: '⚙️',

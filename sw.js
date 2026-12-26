@@ -1,6 +1,6 @@
 // Guarda o jogo no aparelho, para abrir rápido e sem internet.
 // Com internet busca sempre a versão nova; se a rede demora ou falta, usa a guardada.
-const CAIXA = 'carreira-dev-v2'; const PESADOS = 'carreira-dev-linguagens-v1'; // mude o v1 se trocar algo em vendor/
+const CAIXA = 'carreira-dev-v3'; const PESADOS = 'carreira-dev-linguagens-v1'; // mude o v1 se trocar algo em vendor/
 const LINGUAGENS = ['vendor/python/pyodide.mjs', 'vendor/python/pyodide.asm.mjs', 'vendor/python/pyodide.asm.wasm', 'vendor/python/python_stdlib.zip', 'vendor/python/pyodide-lock.json', 'vendor/sql/sql-wasm.js', 'vendor/sql/sql-wasm.wasm'];
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {

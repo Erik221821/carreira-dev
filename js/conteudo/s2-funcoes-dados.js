@@ -334,6 +334,41 @@ console.log(\`Total: R$ \${total}\`); // 100 + 35 + 45 = 180`, executavel: true 
       ],
       dica: 'Use reduce: itens.reduce((soma, item) => soma + item.preco * item.quantidade, 0). Ou um for...of somando em total.',
       solucao: 'function totalCarrinho(itens) {\n  return itens.reduce((soma, item) => soma + item.preco * item.quantidade, 0);\n}'
+    },
+    {
+      id: 'html-css-d1',
+      titulo: 'Montando um link',
+      enunciado: `<p>Escreva a função <code>criarLink(texto, url)</code> que retorna o texto HTML de um link.</p>
+<p>Exemplo: <code>criarLink("Google", "https://google.com")</code> deve retornar <code>&lt;a href="https://google.com"&gt;Google&lt;/a&gt;</code>.</p>
+<p>Se o <code>texto</code> vier vazio (<code>""</code>), use a própria url como texto do link.</p>`,
+      codigoInicial: 'function criarLink(texto, url) {\n  // seu código aqui\n}',
+      nomeFuncao: 'criarLink',
+      testes: [
+        { entrada: ['Google', 'https://google.com'], esperado: '<a href="https://google.com">Google</a>' },
+        { entrada: ['Contato', '/contato'], esperado: '<a href="/contato">Contato</a>' },
+        { entrada: ['', 'https://exemplo.com'], esperado: '<a href="https://exemplo.com">https://exemplo.com</a>' },
+        { entrada: ['Ver mais receitas', 'receitas.html'], esperado: '<a href="receitas.html">Ver mais receitas</a>' }
+      ],
+      dica: 'Junte pedaços de texto com +. Cuidado com as aspas: use aspas simples por fora para poder escrever aspas duplas dentro, como \'<a href="\'. Para o caso vazio, teste if (texto === "").',
+      solucao: 'function criarLink(texto, url) {\n  if (texto === "") {\n    texto = url;\n  }\n  return \'<a href="\' + url + \'">\' + texto + \'</a>\';\n}'
+    },
+    {
+      id: 'html-css-d2',
+      titulo: 'De RGB para hexadecimal',
+      enunciado: `<p>Escreva a função <code>rgbParaHex(r, g, b)</code> que recebe três números de 0 a 255 e retorna a cor em hexadecimal, em letras minúsculas, começando com <code>#</code>.</p>
+<p>Exemplos: <code>rgbParaHex(255, 0, 0)</code> retorna <code>"#ff0000"</code> e <code>rgbParaHex(255, 165, 0)</code> retorna <code>"#ffa500"</code>.</p>
+<p>Atenção: cada cor precisa ter <strong>sempre dois dígitos</strong>. O número 5 vira <code>"05"</code>, e não <code>"5"</code>.</p>`,
+      codigoInicial: 'function rgbParaHex(r, g, b) {\n  // seu código aqui\n}',
+      nomeFuncao: 'rgbParaHex',
+      testes: [
+        { entrada: [255, 0, 0], esperado: '#ff0000' },
+        { entrada: [255, 165, 0], esperado: '#ffa500' },
+        { entrada: [0, 0, 0], esperado: '#000000' },
+        { entrada: [255, 255, 255], esperado: '#ffffff' },
+        { entrada: [5, 10, 200], esperado: '#050ac8' }
+      ],
+      dica: 'Em JavaScript, numero.toString(16) converte para base 16 (ex.: (165).toString(16) dá "a5"). Para garantir dois dígitos, use .padStart(2, "0"). Crie uma função auxiliar e use-a nas três cores.',
+      solucao: 'function rgbParaHex(r, g, b) {\n  function doisDigitos(n) {\n    return n.toString(16).padStart(2, "0");\n  }\n  return "#" + doisDigitos(r) + doisDigitos(g) + doisDigitos(b);\n}'
     }
   ],
   flashcards: [

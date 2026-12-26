@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'java',
   nome: 'Java',
   semestre: 4,
+  nivel: 2,
   icone: '☕',
   eletiva: true,
   linguagem: 'Java',

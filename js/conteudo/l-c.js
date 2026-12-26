@@ -1,7 +1,8 @@
 registrarDisciplina({
   id: 'c',
   nome: 'Linguagem C',
-  semestre: 2,
+  semestre: 5,
+  nivel: 3,
   eletiva: true,
   linguagem: 'C',
   icone: '🔧',

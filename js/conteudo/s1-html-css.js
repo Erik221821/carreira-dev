@@ -1,7 +1,7 @@
 registrarDisciplina({
   id: 'html-css',
   nome: 'HTML e CSS: Construindo Páginas',
-  semestre: 2,
+  semestre: 1,
   icone: '🎨',
   resumo: 'Aprenda a montar a estrutura de uma página com HTML e a deixá-la bonita e adaptável a qualquer tela com CSS — a base de tudo que aparece num site.',
   aulas: [
@@ -277,41 +277,44 @@ p {
     { pergunta: "Num site, os títulos estão assim: h1 \"Loja\", depois h4 \"Promoções\" (escolhido porque a letra é menor). Qual o problema?", opcoes: ["Nenhum, o tamanho da letra é o que importa", "h1 só pode ser usado no head", "h4 não existe em HTML", "Pula a hierarquia de títulos, atrapalhando leitores de tela e buscadores; o tamanho deve ser ajustado no CSS"], correta: 3, explicacao: "Títulos devem seguir a hierarquia (h1, h2, h3...). A tag diz a importância; a aparência se ajusta com CSS. h4 existe, e h1 fica no body.", dificuldade: 3 },
     { pergunta: "Na abordagem mobile first, como as media queries costumam ser escritas?", opcoes: ["Com max-width, removendo estilos para telas pequenas", "Com min-width, acrescentando ajustes para telas maiores", "Sem media queries", "Com uma media query para cada modelo de celular"], correta: 1, explicacao: "No mobile first o estilo base é o do celular, e min-width adiciona ajustes conforme a tela cresce. Fazer uma regra por modelo de aparelho é inviável.", dificuldade: 3 }
   ],
-  desafios: [
+  desafios: [],
+  linguagem: 'HTML e CSS',
+  praticas: [
     {
-      id: 'html-css-d1',
-      titulo: 'Montando um link',
-      enunciado: `<p>Escreva a função <code>criarLink(texto, url)</code> que retorna o texto HTML de um link.</p>
-<p>Exemplo: <code>criarLink("Google", "https://google.com")</code> deve retornar <code>&lt;a href="https://google.com"&gt;Google&lt;/a&gt;</code>.</p>
-<p>Se o <code>texto</code> vier vazio (<code>""</code>), use a própria url como texto do link.</p>`,
-      codigoInicial: 'function criarLink(texto, url) {\n  // seu código aqui\n}',
-      nomeFuncao: 'criarLink',
-      testes: [
-        { entrada: ['Google', 'https://google.com'], esperado: '<a href="https://google.com">Google</a>' },
-        { entrada: ['Contato', '/contato'], esperado: '<a href="/contato">Contato</a>' },
-        { entrada: ['', 'https://exemplo.com'], esperado: '<a href="https://exemplo.com">https://exemplo.com</a>' },
-        { entrada: ['Ver mais receitas', 'receitas.html'], esperado: '<a href="receitas.html">Ver mais receitas</a>' }
-      ],
-      dica: 'Junte pedaços de texto com +. Cuidado com as aspas: use aspas simples por fora para poder escrever aspas duplas dentro, como \'<a href="\'. Para o caso vazio, teste if (texto === "").',
-      solucao: 'function criarLink(texto, url) {\n  if (texto === "") {\n    texto = url;\n  }\n  return \'<a href="\' + url + \'">\' + texto + \'</a>\';\n}'
+      id: 'html-css-p1',
+      titulo: 'Sua primeira página',
+      enunciado: '<p>Complete para mostrar um título principal e um parágrafo.</p>',
+      legenda: 'HTML',
+      codigo: '<body>\n  <[[0]]>Receitas da Ana</h1>\n  <p>Bolo de cenoura fácil.</[[1]]>\n</[[2]]>',
+      respostas: [['h1'], ['p'], ['body']],
+      explicacao: 'O título principal usa h1 e o parágrafo usa p. Quase toda tag que abre precisa fechar, com uma barra antes do nome.'
     },
     {
-      id: 'html-css-d2',
-      titulo: 'De RGB para hexadecimal',
-      enunciado: `<p>Escreva a função <code>rgbParaHex(r, g, b)</code> que recebe três números de 0 a 255 e retorna a cor em hexadecimal, em letras minúsculas, começando com <code>#</code>.</p>
-<p>Exemplos: <code>rgbParaHex(255, 0, 0)</code> retorna <code>"#ff0000"</code> e <code>rgbParaHex(255, 165, 0)</code> retorna <code>"#ffa500"</code>.</p>
-<p>Atenção: cada cor precisa ter <strong>sempre dois dígitos</strong>. O número 5 vira <code>"05"</code>, e não <code>"5"</code>.</p>`,
-      codigoInicial: 'function rgbParaHex(r, g, b) {\n  // seu código aqui\n}',
-      nomeFuncao: 'rgbParaHex',
-      testes: [
-        { entrada: [255, 0, 0], esperado: '#ff0000' },
-        { entrada: [255, 165, 0], esperado: '#ffa500' },
-        { entrada: [0, 0, 0], esperado: '#000000' },
-        { entrada: [255, 255, 255], esperado: '#ffffff' },
-        { entrada: [5, 10, 200], esperado: '#050ac8' }
-      ],
-      dica: 'Em JavaScript, numero.toString(16) converte para base 16 (ex.: (165).toString(16) dá "a5"). Para garantir dois dígitos, use .padStart(2, "0"). Crie uma função auxiliar e use-a nas três cores.',
-      solucao: 'function rgbParaHex(r, g, b) {\n  function doisDigitos(n) {\n    return n.toString(16).padStart(2, "0");\n  }\n  return "#" + doisDigitos(r) + doisDigitos(g) + doisDigitos(b);\n}'
+      id: 'html-css-p2',
+      titulo: 'Um link e uma imagem',
+      enunciado: '<p>Complete para criar um link para o Google e mostrar uma foto com descrição.</p>',
+      legenda: 'HTML',
+      codigo: '<a [[0]]="https://google.com">Ir para o Google</a>\n\n<img [[1]]="bolo.jpg" [[2]]="Bolo de cenoura com chocolate">',
+      respostas: [['href'], ['src'], ['alt']],
+      explicacao: 'href é o endereço do link. Na imagem, src é o arquivo e alt é a descrição, lida em voz alta para quem não enxerga.'
+    },
+    {
+      id: 'html-css-p3',
+      titulo: 'Dando cor com CSS',
+      enunciado: '<p>Complete para deixar os títulos azuis e dar espaço por dentro dos elementos com a classe <code>cartao</code>.</p>',
+      legenda: 'CSS',
+      codigo: 'h1 {\n  [[0]]: blue;\n}\n\n[[1]]cartao {\n  [[2]]: 16px;\n}',
+      respostas: [['color'], ['.'], ['padding']],
+      explicacao: 'color muda a cor do texto, o ponto indica uma classe e padding é o espaço entre o conteúdo e a borda.'
+    },
+    {
+      id: 'html-css-p4',
+      titulo: 'Centralizando com flexbox',
+      enunciado: '<p>Complete para colocar os itens do menu lado a lado e centralizados nos dois sentidos.</p>',
+      legenda: 'CSS',
+      codigo: '.menu {\n  display: [[0]];\n  [[1]]: center; /* na horizontal */\n  [[2]]: center; /* na vertical */\n}',
+      respostas: [['flex'], ['justify-content'], ['align-items']],
+      explicacao: 'display: flex coloca os itens lado a lado. justify-content alinha na direção da linha e align-items na outra direção.'
     }
   ],
   flashcards: [

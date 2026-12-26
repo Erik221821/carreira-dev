@@ -2,10 +2,11 @@ registrarDisciplina({
   id: 'python',
   nome: 'Python',
   semestre: 1,
+  nivel: 1,
   eletiva: true,
   linguagem: 'Python',
   icone: '🐍',
-  resumo: 'A linguagem mais usada para dados, inteligência artificial e automação: sintaxe limpa, indentação no lugar de chaves e muita coisa pronta. Ótima segunda linguagem depois do JavaScript.',
+  resumo: 'A linguagem mais usada para dados, inteligência artificial e automação: sintaxe limpa, indentação no lugar de chaves e muita coisa pronta. A mais fácil para começar a programar.',
   aulas: [
     {
       id: 'python-1',

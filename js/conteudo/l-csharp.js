@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'csharp',
   nome: 'C#',
   semestre: 4,
+  nivel: 2,
   icone: '🟣',
   eletiva: true,
   linguagem: 'C#',

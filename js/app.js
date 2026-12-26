@@ -109,6 +109,7 @@
       const texto = JSON.stringify(E);
       try { localStorage.setItem(CHAVE_SAVE, texto); } catch (e) { if (!APP) aviso('Não consegui salvar o progresso neste navegador.', 'erro'); }
       if (APP) APP.guardar(texto);
+      Nuvem.mudou();
     };
     if (agora) f(); else timerSalvar = setTimeout(f, 300);
   }
@@ -124,16 +125,17 @@
   const semestreConcluido = (s) => s.disciplinas.length > 0 && s.disciplinas.every(discAprovada);
   function cargoIdx() {
     let n = 0;
-    for (const s of SEMESTRES) { if (semestreConcluido(s)) n++; else break; }
+    // cargoVisto: quem já foi promovido não perde o cargo quando uma matéria muda de semestre
+    for (const s of SEMESTRES) { if (semestreConcluido(s) || E.cargoVisto >= s.n) n++; else break; }
     return n;
   }
   const semestreAtual = () => Math.min(cargoIdx() + 1, 6);
-  const discLiberada = (d) => E.config.modoLivre || d.semestre <= semestreAtual();
+  const discLiberada = (d) => E.config.modoLivre || d.semestre <= semestreAtual() || aulasFeitas(d) > 0 || !!E.provas[d.id]; // o que já foi começado continua aberto
   const provaLiberada = (d) => E.config.modoLivre || aulasFeitas(d) === d.aulas.length;
   const missaoLiberada = (m) => E.config.modoLivre || m.semestreMinimo <= semestreAtual();
   const tccLiberado = () => E.config.modoLivre || cargoIdx() >= 6;
   function situacao(d) {
-    if (!discLiberada(d)) return { cls: '', txt: '🔒 Bloqueada' };
+    if (!discLiberada(d)) return { cls: '', txt: d.eletiva ? '🔒 No ' + d.semestre + 'º semestre' : '🔒 Bloqueada' };
     if (discAprovada(d)) return { cls: 'verde', txt: '✔ Aprovado(a)' };
     if (E.provas[d.id] && E.provas[d.id].tentativas > 0) return { cls: 'vermelha', txt: '✖ Reprovado(a) — refaça' };
     if (aulasFeitas(d) > 0) return { cls: 'amarela', txt: 'Cursando' };
@@ -485,7 +487,8 @@
         <div class="campo"><label for="meta">Quanto tempo por dia você quer estudar?</label>
           <select id="meta"><option value="60">Leve: uns 15 minutos</option><option value="120" selected>Normal: uns 30 minutos</option><option value="250">Intenso: 1 hora ou mais</option></select></div>
         <button class="btn primario grande" type="submit">Começar minha carreira</button>
-        <p class="pequeno mudo" style="margin:18px 0 0">Já jogou antes? <label class="btn fantasma pequeno">Trazer meu progresso<input type="file" accept=".json,application/json,text/plain,application/octet-stream" id="importar-inicio" hidden></label></p>
+        ${Nuvem.existe ? '<p class="pequeno mudo" style="margin:18px 0 0">Já joga em outro aparelho? <button type="button" class="btn fantasma pequeno" data-acao="nuvem-entrar">Tenho um código</button></p>' : ''}
+        <p class="pequeno mudo" style="margin:12px 0 0">Tem um arquivo de progresso? <label class="btn fantasma pequeno">Trazer meu progresso<input type="file" accept=".json,application/json,text/plain,application/octet-stream" id="importar-inicio" hidden></label></p>
       </form></div></div>`;
   }
   function ligarAbertura() {
@@ -510,15 +513,16 @@
   // ------------------------------------------------------------
   function proximoPasso() {
     if (C.disciplinas.length === 0) return { icone: '⚠️', titulo: 'Conteúdo não encontrado', texto: 'Os arquivos das disciplinas não carregaram.', link: '#/config', botao: 'Ver ajustes' };
-    const s = SEMESTRES[semestreAtual() - 1];
-    for (const d of s.disciplinas) {
+    for (const d of SEMESTRES.slice(0, semestreAtual()).flatMap((s) => s.disciplinas)) {
       if (discAprovada(d)) continue;
       const proxAula = d.aulas.find((a) => !E.aulas[a.id]);
       if (proxAula) return { icone: d.icone, titulo: 'Continue: ' + proxAula.titulo, texto: d.nome + ' · aula ' + (d.aulas.indexOf(proxAula) + 1) + ' de ' + d.aulas.length + ' · uns ' + (proxAula.minutos || 10) + ' min', link: '#/d/' + d.id + '/aula/' + proxAula.id, botao: 'Ir para a aula' };
       const pendDes = d.desafios.find((x) => !(E.desafios[x.id] && E.desafios[x.id].concluido));
+      const pendPra = d.praticas.find((x) => !(E.praticas[x.id] && E.praticas[x.id].concluida));
       const ex = E.exercicios[d.id];
       if (!ex || ex.respondidas < 10) return { icone: '🏋️', titulo: 'Treine antes da prova de ' + d.nome, texto: 'Faça pelo menos 2 rodadas de exercícios. Errar aqui não conta nota.', link: '#/d/' + d.id + '/exercicios', botao: 'Fazer exercícios' };
       if (pendDes) return { icone: '⌨️', titulo: 'Desafio: ' + pendDes.titulo, texto: 'Coloque a mão no código antes da prova de ' + d.nome + '.', link: '#/d/' + d.id + '/desafio/' + pendDes.id, botao: 'Resolver desafio' };
+      if (pendPra) return { icone: '✍️', titulo: 'Prática: ' + pendPra.titulo, texto: 'Complete o código antes da prova de ' + d.nome + '.', link: '#/d/' + d.id + '/pratica/' + pendPra.id, botao: 'Praticar' };
       return { icone: '📝', titulo: 'Hora da prova: ' + d.nome, texto: 'Você precisa de ' + NOTA_MINIMA + ',0 para passar. Pode refazer quantas vezes quiser.', link: '#/d/' + d.id + '/prova', botao: 'Fazer a prova' };
     }
     if (cargoIdx() >= 6 && !(E.tcc && E.tcc.melhor >= NOTA_MINIMA)) return { icone: '📜', titulo: 'Seu TCC está liberado', texto: 'A prova final com tudo o que você estudou.', link: '#/tcc', botao: 'Fazer o TCC' };
@@ -572,12 +576,12 @@
         <div><div class="numero-grande">${erros}</div><div class="mudo pequeno">${erros ? '<a href="#/erros">erros para revisar</a>' : 'erros para revisar'}</div></div>
       </div>` };
   }
-  function cartaoDisc(d) {
+  function cartaoDisc(d, selo) {
     const st = situacao(d);
     const pct = d.aulas.length ? Math.round((aulasFeitas(d) / d.aulas.length) * 100) : 0;
     return `<a class="cartao disc ${discLiberada(d) ? '' : 'bloqueada'}" href="#/d/${d.id}">
       <div class="topo-disc"><span class="emoji">${d.icone}</span><h3>${esc(d.nome)}</h3></div>
-      <p>${esc(d.resumo)}</p>
+      ${typeof selo === 'string' ? selo : ''}<p>${esc(d.resumo)}</p>
       <div class="progresso"><div style="width:${pct}%"></div></div>
       <div class="linha pequeno"><span class="mudo">${aulasFeitas(d)}/${d.aulas.length} aulas</span><span class="espaco"></span><span class="etiqueta ${st.cls}">${st.txt}</span>${notaDisc(d) != null ? `<strong>${fmtNota(notaDisc(d))}</strong>` : ''}</div>
     </a>`;
@@ -602,12 +606,17 @@
   // ------------------------------------------------------------
   //  Trilha de Linguagens (eletivas)
   // ------------------------------------------------------------
+  const NIVEIS = [
+    { n: 1, nome: '🟢 Fáceis', texto: 'Código curto e fácil de ler. Comece por aqui.' },
+    { n: 2, nome: '🟡 Médias', texto: 'Mais regras, tipos e classes. Boas depois de uma ou duas fáceis.' },
+    { n: 3, nome: '🔴 Difíceis', texto: 'Você cuida da memória do computador. Deixe para o fim.' }
+  ];
   function pgLinguagens() {
-    const grupos = [1, 2, 3, 4, 5, 6].map((n) => ({ n, lista: ELETIVAS.filter((d) => d.semestre === n) })).filter((g) => g.lista.length);
-    return { html: `<div class="titulo-pagina"><span class="icone">🌐</span><div><h1>Trilha de Linguagens</h1><p>Disciplinas eletivas: cada uma ensina uma linguagem do mercado, com aulas, exercícios, práticas de completar código, cartões e prova com nota. Elas <strong>não travam</strong> sua promoção, mas contam na média geral e no boletim. Novas linguagens liberam conforme você avança nos semestres.</p></div></div>
-      <div class="caixa dica" style="margin-bottom:20px">Comece pelo <strong>Panorama das Linguagens</strong>: ele explica por que existem tantas, como são diferentes e qual estudar para cada objetivo. A lógica que você aprende numa vale para todas.</div>
-      ${grupos.map((g) => `<section class="semestre"><div class="semestre-cab"><h2>A partir do ${g.n}º semestre</h2>${E.config.modoLivre || g.n <= semestreAtual() ? '<span class="etiqueta verde">Liberadas</span>' : '<span class="etiqueta">🔒 Bloqueadas</span>'}</div>
-        <div class="grade grade-3">${g.lista.map(cartaoDisc).join('')}</div></section>`).join('') || '<div class="cartao">As linguagens não carregaram.</div>'}` };
+    const proxima = ELETIVAS.find((d) => !discAprovada(d) && discLiberada(d));
+    const selo = (d) => `<div class="linha pequeno">${ELETIVAS.indexOf(d) ? `<span class="etiqueta">${ELETIVAS.indexOf(d)}ª da trilha</span>` : '<span class="etiqueta">Introdução</span>'}${d === proxima ? '<span class="etiqueta amarela">👉 Faça esta agora</span>' : ''}</div>`;
+    return { html: `<div class="titulo-pagina"><span class="icone">🌐</span><div><h1>Trilha de Linguagens</h1><p>Da mais fácil para a mais difícil. Siga a ordem dos números. As linguagens <strong>não travam</strong> sua promoção, mas contam na média, e novas são liberadas conforme você avança nos semestres.</p></div></div>
+      ${NIVEIS.map((v) => ({ v, lista: ELETIVAS.filter((d) => d.nivel === v.n) })).filter((g) => g.lista.length).map((g) => `<section class="semestre"><div class="semestre-cab"><h2>${g.v.nome}</h2><span class="mudo">${g.v.texto}</span></div>
+        <div class="grade grade-3">${g.lista.map((d) => cartaoDisc(d, selo(d))).join('')}</div></section>`).join('') || '<div class="cartao">As linguagens não carregaram.</div>'}` };
   }
 
   // ------------------------------------------------------------
@@ -677,7 +686,7 @@
     const idx = d.praticas.indexOf(x);
     const prox = d.praticas[idx + 1];
     const tudoCerto = s.resultado && s.resultado.every(Boolean);
-    return { html: `<div class="migalha"><a href="#/linguagens">Linguagens</a> › <a href="#/d/${d.id}/desafios">${esc(d.nome)}</a> › Prática ${idx + 1} de ${d.praticas.length}</div>
+    return { html: `<div class="migalha">${d.eletiva ? '<a href="#/linguagens">Linguagens</a>' : '<a href="#/grade">Matérias</a>'} › <a href="#/d/${d.id}/desafios">${esc(d.nome)}</a> › Prática ${idx + 1} de ${d.praticas.length}</div>
       <div class="aula"><h1>✍️ ${esc(x.titulo)}</h1>
       <div class="enunciado" style="margin-bottom:14px">${seguro(x.enunciado)}</div>
       <div class="bloco-codigo"><div class="cab"><span>${esc(x.legenda || d.linguagem)} · preencha as lacunas</span></div><pre class="com-lacunas"><code>${codigo}</code></pre></div>
@@ -1315,6 +1324,42 @@ ORDER BY total DESC;
     if (algumaNova) salvar();
     return { html };
   }
+  function htmlNuvem() {
+    if (!Nuvem.existe) return '';
+    if (!Nuvem.ligado()) return `<div class="cartao" id="cartao-nuvem"><h3>Jogar no notebook e no celular</h3><p class="mudo">Ligue os aparelhos uma vez e o progresso passa sozinho de um para o outro. Vão para a internet só o seu nome no jogo e o seu progresso.</p>
+        <div class="linha"><button class="btn primario" data-acao="nuvem-criar">Ligar outro aparelho</button><button class="btn" data-acao="nuvem-entrar">Tenho um código</button></div></div>`;
+    return `<div class="cartao" id="cartao-nuvem"><h3>Jogar no notebook e no celular</h3><p><strong class="ok">✔ Aparelhos ligados.</strong> <span class="mudo" id="nuvem-estado">${esc(Nuvem.textoEstado())}</span></p>
+        <div class="linha"><button class="btn primario" data-acao="nuvem-codigo">Ligar outro aparelho</button><button class="btn" data-acao="nuvem-desligar">Desligar este aparelho</button><button class="btn perigo" data-acao="nuvem-apagar">Apagar da internet</button></div></div>`;
+  }
+  // Mostra o código para digitar no outro aparelho.
+  function mostrarCodigo(c) {
+    const site = 'erik221821.github.io/carreira-dev';
+    abrirModal(`<div class="janela centro"><h2>Digite este código no outro aparelho</h2><div class="codigo-ligar">${c.codigo.slice(0, 4)} ${c.codigo.slice(4)}</div>
+      <ol style="text-align:left"><li>Abra o Carreira Dev no outro aparelho, pelo ícone.</li><li>Toque em <strong>Tenho um código</strong> (na primeira tela ou em Ajustes).</li><li>Digite o código acima.</li></ol>
+      <p class="mudo pequeno">Vale por 10 minutos e uma vez só. Não mostre para outras pessoas. Ainda não tem o jogo lá? ${site}</p><button class="btn primario" data-acao="fechar-modal">Pronto</button></div>`);
+  }
+  function pedirCodigo() {
+    abrirModal(`<div class="janela"><h2>Ligar este aparelho</h2><p class="mudo">No aparelho onde você já joga, abra Ajustes e toque em <strong>Ligar outro aparelho</strong>. Depois digite aqui o código que aparecer.</p>
+      ${E ? '<p class="mudo">O progresso deste aparelho será juntado com o do outro. Nada se perde.</p>' : ''}
+      <form id="form-codigo"><div class="campo"><label for="codigo-ligar">Código</label><input id="codigo-ligar" class="codigo-digitar" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD 2345"></div><p class="falha" id="codigo-erro" role="alert"></p>
+      <div class="linha"><span class="espaco"></span><button type="button" class="btn" data-acao="fechar-modal">Cancelar</button><button class="btn primario">Ligar</button></div></form></div>`);
+    $('#codigo-ligar').focus();
+    $('#form-codigo').addEventListener('submit', async (e) => {
+      e.preventDefault(); const b = $('#form-codigo .primario'); const erro = $('#codigo-erro'); const cod = $('#codigo-ligar').value.replace(/[^A-Za-z0-9]/g, '');
+      if (cod.length !== 8) { erro.textContent = 'O código tem 8 letras e números.'; return; }
+      b.disabled = true; erro.textContent = '';
+      try { const veio = await Nuvem.entrar(cod); if (veio) { E = migrar(veio); salvar(true); sessao = null; ir('#/painel'); } fecharModal(); render(); aviso('Pronto! Aparelhos ligados.'); Efeitos.som('nivel'); }
+      catch (x) { b.disabled = false; erro.textContent = x.message; }
+    });
+  }
+  // Chegou progresso do outro aparelho: atualiza a tela sem atrapalhar prova ou digitação.
+  function chegouDaNuvem(mudou) {
+    const digitando = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    const ocupado = digitando || (sessao && sessao.inicio && !sessao.entregue) || (sessao && (sessao.testando || sessao.escolha !== undefined)) || $('textarea[data-rodando]') || $('dialog[open]') || $('#modal:not(.escondido)') || Efeitos.estaLendo();
+    if (!mudou) { if (!ocupado) redesenhar(); return; }
+    if (ocupado) return;
+    aposProgresso(); redesenhar(); aviso('Progresso atualizado do outro aparelho ✔');
+  }
   const escolha = (nome, chave, ops) => `<div class="campo"><strong>${nome}</strong><div class="escolhas">${ops.map(([v, t]) => `<button class="lingua ${E.config[chave] === v ? 'ativa' : ''}" aria-pressed="${E.config[chave] === v}" data-acao="config" data-chave="${chave}" data-valor="${v}">${t}</button>`).join('')}</div></div>`;
   function pgConfig() {
     return { html: `<div class="titulo-pagina"><span class="icone">⚙️</span><div><h1>Ajustes</h1><p>Deixe o jogo do seu jeito.</p></div></div>
@@ -1328,6 +1373,7 @@ ORDER BY total DESC;
         <button class="btn primario" data-acao="salvar-perfil">Salvar</button></div>
       <div class="cartao"><h3>Modo livre</h3><p class="mudo">Libera todas as disciplinas, provas e missões, sem precisar seguir a ordem. Útil para estudar um assunto específico da faculdade. A carreira (cargos) continua dependendo das notas.</p>
         <label class="linha"><input type="checkbox" id="cfg-livre" ${E.config.modoLivre ? 'checked' : ''} data-acao="modo-livre"> Ativar modo livre</label></div>
+      ${htmlNuvem()}
       <div class="cartao"><h3>Backup do progresso</h3><p class="mudo">${APP ? 'O aplicativo salva sozinho neste computador e guarda uma cópia de cada um dos últimos 14 dias. Para levar o progresso para outro lugar, exporte e importe o arquivo.' : 'O progresso fica salvo neste navegador. Para levar para o aplicativo ou para outro computador, exporte aqui e importe lá.'}</p>${APP ? '<button class="btn" style="margin-bottom:10px" data-acao="abrir-copias">Abrir a pasta das cópias</button>' : ''}
         <div class="linha"><button class="btn" data-acao="exportar">⬇ Exportar progresso</button><label class="btn">⬆ Importar progresso<input type="file" accept=".json,application/json,text/plain,application/octet-stream" id="importar" hidden></label></div></div>
       <div class="cartao"><h3>Sobre o conteúdo</h3><p class="mudo">${C.disciplinas.length} disciplinas · ${C.disciplinas.reduce((t, d) => t + d.aulas.length, 0)} aulas · ${C.disciplinas.reduce((t, d) => t + d.questoes.length, 0)} questões · ${C.disciplinas.reduce((t, d) => t + d.desafios.length, 0)} desafios de código · ${C.disciplinas.reduce((t, d) => t + d.praticas.length, 0)} práticas de completar código · ${ELETIVAS.length} disciplinas de linguagens · ${C.disciplinas.reduce((t, d) => t + d.flashcards.length, 0)} cartões · ${MISSOES.length} missões.</p>
@@ -1353,7 +1399,7 @@ ORDER BY total DESC;
       try {
         const dados = JSON.parse(leitor.result);
         if (!dados || typeof dados.xp !== 'number' || !dados.aulas) throw new Error('formato');
-        E = migrar(dados); salvar(true); sessao = null;
+        E = migrar(dados); salvar(true); sessao = null; Nuvem.esquecerBase();
         aviso('Progresso importado ✔');
         ir('#/painel'); render();
       } catch (err) { aviso('Esse arquivo não é um progresso válido do Carreira Dev.', 'erro'); }
@@ -1536,6 +1582,11 @@ ORDER BY total DESC;
     'som': () => { E.config.som = !E.config.som; salvar(); aplicarAparencia(); Efeitos.som('certo'); redesenhar(); },
     'config': (el) => { const v = el.dataset.valor; E.config[el.dataset.chave] = v === 'true' ? true : v === 'false' ? false : v; salvar(true); aplicarAparencia(); Efeitos.som('certo'); redesenhar(); },
     'abrir-copias': () => APP.abrirCopias(),
+    'nuvem-criar': async (el) => { el.disabled = true; try { if (!Nuvem.ligado()) await Nuvem.criar(); redesenhar(); mostrarCodigo(await Nuvem.codigo()); } catch (x) { aviso(x.message, 'erro'); el.disabled = false; } },
+    'nuvem-codigo': async (el) => { el.disabled = true; try { mostrarCodigo(await Nuvem.codigo()); } catch (x) { aviso(x.message, 'erro'); } el.disabled = false; },
+    'nuvem-entrar': () => pedirCodigo(),
+    'nuvem-desligar': async () => { if (!await Efeitos.perguntar({ titulo: 'Desligar este aparelho?', texto: 'O progresso continua aqui, mas para de passar para os outros. Para ligar de novo, você vai precisar de um código de outro aparelho ligado.', sim: 'Desligar', nao: 'Deixar ligado' })) return; Nuvem.desligar(); redesenhar(); },
+    'nuvem-apagar': async () => { if (!await Efeitos.perguntar({ titulo: 'Apagar o progresso da internet?', texto: 'Cada aparelho continua com o progresso que tem, mas eles param de conversar entre si.', sim: 'Apagar da internet', nao: 'Manter', perigo: true })) return; try { await Nuvem.apagar(); aviso('Apagado da internet.'); } catch (x) { aviso(x.message, 'erro'); } redesenhar(); },
     'ouvir': () => {
       const b = $('#btn-ouvir'); const fim = () => { const x = $('#btn-ouvir'); if (x) x.textContent = '🔊 Ouvir a aula'; };
       if (Efeitos.estaLendo()) { Efeitos.calar(); fim(); return; }
@@ -1547,9 +1598,9 @@ ORDER BY total DESC;
     'modo-livre': (el) => { E.config.modoLivre = el.checked; salvar(true); aviso(el.checked ? 'Modo livre ativado' : 'Modo livre desativado'); },
     'exportar': () => exportar(),
     'reiniciar': async () => {
-      if (!await Efeitos.perguntar({ titulo: 'Apagar todo o progresso?', texto: 'Aulas, notas, cargo e conquistas voltam ao zero.', digitar: 'APAGAR', sim: 'Apagar tudo', nao: 'Manter meu progresso', perigo: true })) return;
+      if (!await Efeitos.perguntar({ titulo: 'Apagar todo o progresso?', texto: 'Aulas, notas, cargo e conquistas deste aparelho voltam ao zero.' + (Nuvem.ligado() ? ' Ele será desligado dos outros, que continuam com o progresso deles.' : ''), digitar: 'APAGAR', sim: 'Apagar tudo', nao: 'Manter meu progresso', perigo: true })) return;
       clearTimeout(timerSalvar); salvarPendente = false;
-      localStorage.removeItem(CHAVE_SAVE); if (APP) APP.apagar(); E = null; sessao = null; location.hash = ''; render();
+      Nuvem.desligar(); localStorage.removeItem(CHAVE_SAVE); if (APP) APP.apagar(); E = null; sessao = null; location.hash = ''; render();
     }
   };
 
@@ -1665,4 +1716,5 @@ ORDER BY total DESC;
 
   render();
   if (E) aposProgresso();
+  Nuvem.iniciar({ estado: () => E, guardar: () => { if (E) salvar(true); }, aplicou: chegouDaNuvem, aviso: (t) => aviso(t) });
 })();

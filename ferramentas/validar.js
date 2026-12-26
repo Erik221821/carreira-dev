@@ -38,6 +38,12 @@ function conferePython(w, ds) {
   if (ini.every(Boolean)) erro(w, 'o código inicial já passa em todos os testes');
 }
 
+// Linguagens: da mais fácil para a mais difícil, na ordem do index.html.
+const ordem = [...fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').matchAll(/conteudo\/(l-[\w-]+)\.js/g)].map((m) => m[1].slice(2));
+const eletivas = disciplinas.filter((d) => d.eletiva);
+for (const d of eletivas) { if (![1, 2, 3].includes(d.nivel)) erro(d.id, 'falta o nivel (1, 2 ou 3)'); if (!ordem.includes(d.id)) erro(d.id, 'não está no index.html'); }
+ordem.map((id) => eletivas.find((d) => d.id === id)).filter(Boolean).forEach((d, i, l) => { if (i && (d.nivel < l[i - 1].nivel || d.semestre < l[i - 1].semestre)) erro(d.id, 'fora da ordem de dificuldade'); });
+
 const ids = new Set();
 const TIPOS = ['texto', 'codigo', 'dica', 'atencao', 'trabalho', 'check'];
 function confereQuestao(onde, q) {

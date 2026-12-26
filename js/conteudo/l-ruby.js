@@ -1,7 +1,8 @@
 registrarDisciplina({
   id: 'ruby',
   nome: 'Ruby',
-  semestre: 5,
+  semestre: 2,
+  nivel: 1,
   icone: '💎',
   eletiva: true,
   linguagem: 'Ruby',

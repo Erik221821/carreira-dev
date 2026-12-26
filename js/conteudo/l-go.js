@@ -1,7 +1,8 @@
 registrarDisciplina({
   id: 'go',
   nome: 'Go (Golang)',
-  semestre: 5,
+  semestre: 4,
+  nivel: 2,
   icone: '🐹',
   eletiva: true,
   linguagem: 'Go',

@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'bash',
   nome: 'Shell Script (Bash)',
   semestre: 2,
+  nivel: 1,
   icone: '🐚',
   eletiva: true,
   linguagem: 'Bash',

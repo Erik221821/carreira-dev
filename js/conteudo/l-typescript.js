@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'typescript',
   nome: 'TypeScript',
   semestre: 3,
+  nivel: 2,
   icone: '🔷',
   eletiva: true,
   linguagem: 'TypeScript',

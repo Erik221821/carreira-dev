@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'php',
   nome: 'PHP',
   semestre: 3,
+  nivel: 1,
   icone: '🐘',
   eletiva: true,
   linguagem: 'PHP',

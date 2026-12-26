@@ -2,6 +2,7 @@ registrarDisciplina({
   id: 'panorama',
   nome: 'Panorama das Linguagens',
   semestre: 1,
+  nivel: 1,
   eletiva: true,
   linguagem: 'Várias',
   icone: '🌐',
